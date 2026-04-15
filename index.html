@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMOK · 오목</title>
+<style>
+:root{
+  --accent:#7c3aed;--accent2:#6366f1;--accent3:#a78bfa;
+  --bg:#f3f0ff;--card:#ffffffd9;--border:rgba(139,92,246,.18);
+  --text1:#1e1b4b;--text2:#5b5b8a;--text3:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:linear-gradient(135deg,#f3f0ff 0%,#ede9fe 40%,#faf5ff 100%);
+  background-attachment:fixed;min-height:100vh;
+  font-family:'Segoe UI','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  color:var(--text1);display:flex;flex-direction:column;align-items:center;
+  padding:28px 16px 48px;user-select:none;
+}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;animation:blob-move ease-in-out infinite;}
+.b1{width:480px;height:480px;top:-80px;left:-120px;background:rgba(167,139,250,.18);animation-duration:16s;}
+.b2{width:360px;height:360px;bottom:-60px;right:-80px;background:rgba(99,102,241,.14);animation-duration:20s;animation-delay:-7s;}
+.b3{width:260px;height:260px;top:45%;left:50%;background:rgba(196,181,253,.13);animation-duration:13s;animation-delay:-3s;}
+@keyframes blob-move{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(25px,-18px) scale(1.07);}66%{transform:translate(-18px,22px) scale(.94);}}
+.wrap{position:relative;z-index:1;width:100%;max-width:1060px;display:flex;flex-direction:column;align-items:center;}
+.t-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.25);border-radius:20px;padding:4px 16px;font-size:.68em;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.t-main{font-size:3.2em;font-weight:900;letter-spacing:10px;background:linear-gradient(120deg,#7c3aed 0%,#6366f1 50%,#a78bfa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;}
+.t-sub{font-size:.78em;color:var(--text3);letter-spacing:4px;margin-bottom:26px;}
+.game-wrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;justify-content:center;width:100%;}
+.board-shell{background:linear-gradient(145deg,#6b3318,#3a1905,#6b3318);border-radius:20px;padding:14px;box-shadow:0 0 0 2px #9a6030,0 0 0 5px #2a1006,0 16px 48px rgba(60,20,0,.35),inset 0 1px 0 rgba(255,200,80,.15);}
+#cv{display:block;cursor:crosshair;border-radius:6px;}
+.sb{width:210px;display:flex;flex-direction:column;gap:11px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:0 2px 16px rgba(124,58,237,.08),0 1px 3px rgba(0,0,0,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.clabel{font-size:.62em;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(124,58,237,.5);margin-bottom:9px;}
+.status{text-align:center;font-size:.93em;font-weight:700;color:var(--text1);min-height:38px;display:flex;align-items:center;justify-content:center;line-height:1.4;}
+.status.win{color:var(--accent);font-size:1.05em;}
+.sc-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:10px;border:1.5px solid transparent;transition:all .25s;}
+.sc-row.active{background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.25);}
+.sc-row.dim{opacity:.35;}
+.stone-dot{width:23px;height:23px;border-radius:50%;flex-shrink:0;}
+.stone-dot.bk{background:radial-gradient(circle at 35% 35%,#555,#111);box-shadow:0 2px 6px rgba(0,0,0,.4);}
+.stone-dot.wh{background:radial-gradient(circle at 35% 35%,#fff,#ccc);box-shadow:0 2px 6px rgba(0,0,0,.25);}
+.sc-name{flex:1;font-size:.86em;font-weight:700;color:var(--text1);}
+.sc-val{font-size:1.28em;font-weight:900;color:var(--accent);}
+.mode-row{display:flex;gap:7px;}
+.mbtn{flex:1;padding:8px;font-family:inherit;font-size:.76em;font-weight:700;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s;background:#fff;color:var(--text2);}
+.mbtn.on{background:linear-gradient(135deg,#7c3aed,#6366f1);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.3);}
+.mbtn:hover:not(.on){background:#f5f3ff;color:var(--accent);}
+.lvgrid{display:flex;flex-direction:column;gap:5px;}
+.lvbtn{width:100%;padding:8px 10px;font-family:inherit;font-size:.81em;font-weight:600;border-radius:10px;border:1.5px solid transparent;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:8px;background:#f8f8ff;color:var(--text2);text-align:left;}
+.lvbtn:hover{background:#f0ebff;color:var(--accent);}
+.lvbtn .em{font-size:1.1em;flex-shrink:0;}.lvbtn .lname{flex:1;}.lvbtn .stars{font-size:.7em;opacity:.6;letter-spacing:1px;}
+.lvbtn[data-l="유치부"].on{background:#fffbeb;border-color:#fbbf24;color:#92400e;}
+.lvbtn[data-l="초딩부"].on{background:#ecfdf5;border-color:#34d399;color:#065f46;}
+.lvbtn[data-l="중딩부"].on{background:#eff6ff;border-color:#60a5fa;color:#1e40af;}
+.lvbtn[data-l="고딩부"].on{background:#f5f3ff;border-color:#a78bfa;color:#5b21b6;}
+.lvbtn[data-l="프로"].on{background:#fff1f2;border-color:#f43f5e;color:#9f1239;}
+.abtn{width:100%;padding:10px;font-family:inherit;font-size:.84em;font-weight:700;border-radius:12px;border:none;cursor:pointer;transition:all .2s;margin-bottom:7px;letter-spacing:.3px;}
+.abtn:last-child{margin-bottom:0;}
+.abtn-new{background:linear-gradient(130deg,#7c3aed,#6366f1);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.35);}
+.abtn-new:hover{background:linear-gradient(130deg,#6d28d9,#4f46e5);transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,58,237,.45);}
+.abtn-undo{background:#f8f7ff;color:var(--text2);border:1.5px solid var(--border);}
+.abtn-undo:hover{background:#f0ebff;color:var(--accent);}
+.move-big{font-size:2.1em;font-weight:900;color:var(--accent);text-align:center;}
+.move-lbl{font-size:.62em;color:var(--text3);letter-spacing:3px;text-align:center;text-transform:uppercase;margin-top:1px;}
+.hist{max-height:96px;overflow-y:auto;font-size:.72em;color:var(--text3);line-height:2;}
+.hist::-webkit-scrollbar{width:3px;}
+.hist::-webkit-scrollbar-thumb{background:rgba(124,58,237,.25);border-radius:2px;}
+@keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+.thinking{animation:pulse .75s ease-in-out infinite;}
+@media(max-width:740px){.sb{width:100%;flex-direction:row;flex-wrap:wrap;}.card{flex:1;min-width:140px;}.t-main{font-size:2.3em;}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+  <div class="t-badge">✦ Five in a Row</div>
+  <div class="t-main">OMOK</div>
+  <div class="t-sub">오목 · 五目並べ</div>
+  <div class="game-wrap">
+    <div class="board-shell"><canvas id="cv"></canvas></div>
+    <div class="sb">
+      <div class="card"><div class="clabel">현재 상태</div><div class="status" id="stTxt">⚫ 흑의 차례</div></div>
+      <div class="card"><div class="clabel">점수</div>
+        <div class="sc-row active" id="rowBk"><div class="stone-dot bk"></div><span class="sc-name">흑</span><span class="sc-val" id="scBk">0</span></div>
+        <div style="height:5px"></div>
+        <div class="sc-row dim" id="rowWh"><div class="stone-dot wh"></div><span class="sc-name">백</span><span class="sc-val" id="scWh">0</span></div>
+      </div>
+      <div class="card"><div class="clabel">게임 모드</div><div class="mode-row">
+        <button class="mbtn on" id="pvpBtn" onclick="setMode('pvp')">👥 2인 대전</button>
+        <button class="mbtn"   id="aiBtn"  onclick="setMode('ai')">🤖 AI 대전</button>
+      </div></div>
+      <div class="card" id="lvCard" style="display:none"><div class="clabel">AI 레벨</div><div class="lvgrid">
+        <button class="lvbtn" data-l="유치부" onclick="setLevel('유치부')"><span class="em">👶</span><span class="lname">유치부</span><span class="stars">★☆☆☆☆</span></button>
+        <button class="lvbtn" data-l="초딩부" onclick="setLevel('초딩부')"><span class="em">🎒</span><span class="lname">초딩부</span><span class="stars">★★☆☆☆</span></button>
+        <button class="lvbtn" data-l="중딩부" onclick="setLevel('중딩부')"><span class="em">📚</span><span class="lname">중딩부</span><span class="stars">★★★☆☆</span></button>
+        <button class="lvbtn on" data-l="고딩부" onclick="setLevel('고딩부')"><span class="em">🎓</span><span class="lname">고딩부</span><span class="stars">★★★★☆</span></button>
+        <button class="lvbtn" data-l="프로" onclick="setLevel('프로')"><span class="em">🏆</span><span class="lname">프로</span><span class="stars">★★★★★</span></button>
+      </div></div>
+      <div class="card"><div class="clabel">조작</div>
+        <button class="abtn abtn-new"  onclick="newGame()">✦ 새 게임 시작</button>
+        <button class="abtn abtn-undo" onclick="undoMove()">↩ 무르기 (Undo)</button>
+      </div>
+      <div class="card"><div class="clabel">기보</div>
+        <div class="move-big" id="movNum">0</div><div class="move-lbl">수</div>
+        <div style="height:7px"></div><div class="hist" id="histEl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const BS=15,PAD=32,CELL=40,SR=17;
+const CSZ=PAD*2+CELL*(BS-1);
+const STARS=[[3,3],[3,7],[3,11],[7,3],[7,7],[7,11],[11,3],[11,7],[11,11]];
+const DIRS=[[0,1],[1,0],[1,1],[1,-1]];
+const LEVEL_CFG={'유치부':{depth:0,randomRate:.80,topN:99},'초딩부':{depth:0,randomRate:.25,topN:6},'중딩부':{depth:0,randomRate:.00,topN:1},'고딩부':{depth:2,randomRate:.00,topN:1},'프로':{depth:3,randomRate:.00,topN:1}};
+const LEVEL_DELAY={'유치부':180,'초딩부':220,'중딩부':280,'고딩부':360,'프로':520};
+let board,curP,over,aiMode,hist,winSt,hover;
+let scores={b:0,w:0},aiThinking=false,curLevel='고딩부';
+let canvas,ctx;
+
+window.onload=()=>{
+  canvas=document.getElementById('cv');
+  canvas.width=canvas.height=CSZ;
+  ctx=canvas.getContext('2d');
+  canvas.addEventListener('mousemove',onMv);
+  canvas.addEventListener('click',onCl);
+  canvas.addEventListener('mouseleave',()=>{hover=null;draw();});
+  setLevel('고딩부');newGame();
+};
+
+function newGame(){board=Array.from({length:BS},()=>Array(BS).fill(0));curP=1;over=false;aiThinking=false;hist=[];winSt=[];hover=null;document.getElementById('histEl').innerHTML='';updUI();draw();}
+function setMode(m){aiMode=(m==='ai');document.getElementById('pvpBtn').className='mbtn'+(aiMode?'':' on');document.getElementById('aiBtn').className='mbtn'+(aiMode?' on':'');document.getElementById('lvCard').style.display=aiMode?'':'none';newGame();}
+function setLevel(lv){curLevel=lv;document.querySelectorAll('.lvbtn').forEach(b=>b.classList.toggle('on',b.dataset.l===lv));}
+
+function getCell(x,y){const c=Math.round((x-PAD)/CELL),r=Math.round((y-PAD)/CELL);if(r<0||r>=BS||c<0||c>=BS)return null;if(Math.hypot(x-PAD-c*CELL,y-PAD-r*CELL)>CELL*.5)return null;return {r,c};}
+function onMv(e){if(over||aiThinking)return;const rc=canvas.getBoundingClientRect();const cl=getCell(e.clientX-rc.left,e.clientY-rc.top);const v=cl&&!board[cl.r][cl.c];if(v&&(!hover||hover.r!==cl.r||hover.c!==cl.c)){hover=cl;draw();}else if(!v&&hover){hover=null;draw();}}
+function onCl(e){if(over||aiThinking)return;if(aiMode&&curP===2)return;const rc=canvas.getBoundingClientRect();const cl=getCell(e.clientX-rc.left,e.clientY-rc.top);if(cl&&!board[cl.r][cl.c])place(cl.r,cl.c);}
+
+function place(r,c){
+  board[r][c]=curP;hist.push({r,c,p:curP});
+  addLog(hist.length+'. '+(curP===1?'⚫':'⚪')+' '+String.fromCharCode(65+c)+(BS-r));
+  draw();
+  if(checkWin(r,c,curP)){over=true;winSt=getWinLine(r,c,curP);if(curP===1)scores.b++;else scores.w++;setSt('🎉 '+(curP===1?'흑':'백')+' 승리!',true);document.getElementById(curP===1?'scBk':'scWh').textContent=curP===1?scores.b:scores.w;draw();return;}
+  if(hist.length===BS*BS){over=true;setSt('🤝 무승부!',true);return;}
+  curP=curP===1?2:1;updUI();
+  if(aiMode&&curP===2&&!over){aiThinking=true;setSt('<span class="thinking">🤖 AI 생각 중...</span>',false,true);setTimeout(()=>{const mv=getAIMove();aiThinking=false;if(mv)place(mv.r,mv.c);},LEVEL_DELAY[curLevel]||300);}
+}
+
+function undoMove(){if(over||!hist.length||aiThinking)return;const cnt=(aiMode&&hist.length>=2)?2:1;const hl=document.getElementById('histEl');for(let i=0;i<cnt;i++){if(!hist.length)break;const mv=hist.pop();board[mv.r][mv.c]=0;if(hl.lastChild)hl.removeChild(hl.lastChild);}winSt=[];over=false;aiThinking=false;curP=hist.length%2===0?1:2;updUI();draw();}
+
+function checkWin(r,c,p){for(const [dr,dc] of DIRS){let n=1;for(let i=1;i<=4;i++){const nr=r+dr*i,nc=c+dc*i;if(nr<0||nr>=BS||nc<0||nc>=BS||board[nr][nc]!==p)break;n++;}for(let i=1;i<=4;i++){const nr=r-dr*i,nc=c-dc*i;if(nr<0||nr>=BS||nc<0||nc>=BS||board[nr][nc]!==p)break;n++;}if(n>=5)return true;}return false;}
+function getWinLine(r,c,p){for(const [dr,dc] of DIRS){const s=[{r,c}];for(let i=1;i<=4;i++){const nr=r+dr*i,nc=c+dc*i;if(nr<0||nr>=BS||nc<0||nc>=BS||board[nr][nc]!==p)break;s.push({r:nr,c:nc});}for(let i=1;i<=4;i++){const nr=r-dr*i,nc=c-dc*i;if(nr<0||nr>=BS||nc<0||nc>=BS||board[nr][nc]!==p)break;s.push({r:nr,c:nc});}if(s.length>=5)return s;}return[];}
+
+function getAIMove(){
+  if(!hist.length)return {r:7,c:7};
+  const cfg=LEVEL_CFG[curLevel];
+  const cands=getCands(2);
+  if(!cands.length)return {r:7,c:7};
+  for(const {r,c} of cands){board[r][c]=2;const w=checkWin(r,c,2);board[r][c]=0;if(w)return {r,c};}
+  if(curLevel!=='유치부'){for(const {r,c} of cands){board[r][c]=1;const w=checkWin(r,c,1);board[r][c]=0;if(w)return {r,c};}}
+  if(Math.random()<cfg.randomRate)return cands[Math.floor(Math.random()*cands.length)];
+  if(cfg.depth===0){const scored=cands.map(({r,c})=>({r,c,s:hScore(r,c)})).sort((a,b)=>b.s-a.s);const top=scored.slice(0,cfg.topN);return top[Math.floor(Math.random()*top.length)];}
+  return minimaxRoot(cands.slice(0,14),cfg.depth);
+}
+function getCands(range){range=range||2;const set=new Set();for(let r=0;r<BS;r++)for(let c=0;c<BS;c++){if(!board[r][c])continue;for(let dr=-range;dr<=range;dr++)for(let dc=-range;dc<=range;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<BS&&nc>=0&&nc<BS&&!board[nr][nc])set.add(nr*BS+nc);}}return[...set].map(k=>({r:Math.floor(k/BS),c:k%BS})).sort((a,b)=>hScore(b.r,b.c)-hScore(a.r,a.c));}
+function hScore(r,c){return evalPos(r,c,2)*1.1+evalPos(r,c,1);}
+function evalPos(r,c,p){const sv=board[r][c];board[r][c]=p;let tot=0;for(const [dr,dc] of DIRS){let cnt=1,op=0;for(let i=1;i<=4;i++){const nr=r+dr*i,nc=c+dc*i;if(nr<0||nr>=BS||nc<0||nc>=BS)break;if(board[nr][nc]===p)cnt++;else{if(!board[nr][nc])op++;break;}}for(let i=1;i<=4;i++){const nr=r-dr*i,nc=c-dc*i;if(nr<0||nr>=BS||nc<0||nc>=BS)break;if(board[nr][nc]===p)cnt++;else{if(!board[nr][nc])op++;break;}}if(cnt>=5)tot+=1e7;else if(cnt===4&&op>=1)tot+=1e5;else if(cnt===4&&op===0)tot+=1000;else if(cnt===3&&op===2)tot+=1e4;else if(cnt===3&&op===1)tot+=1000;else if(cnt===2&&op===2)tot+=100;else if(cnt===2&&op===1)tot+=10;}board[r][c]=sv;return tot;}
+function boardEval(){let sc=0;for(let r=0;r<BS;r++)for(let c=0;c<BS;c++){if(!board[r][c])continue;sc+=(board[r][c]===2?1:-1.15)*evalPos(r,c,board[r][c]);}return sc;}
+function minimaxRoot(cands,depth){let best=-Infinity,bestMv=null;for(const {r,c} of cands){board[r][c]=2;if(checkWin(r,c,2)){board[r][c]=0;return {r,c};}const sc=minimax(depth-1,-Infinity,Infinity,false);board[r][c]=0;if(sc>best){best=sc;bestMv={r,c};}}return bestMv||cands[0];}
+function minimax(depth,alpha,beta,isMax){if(depth===0)return boardEval();const p=isMax?2:1;const mc=getCands(1).slice(0,9);if(!mc.length)return boardEval();if(isMax){let best=-Infinity;for(const {r,c} of mc){board[r][c]=p;if(checkWin(r,c,p)){board[r][c]=0;return 9e8;}const sc=minimax(depth-1,alpha,beta,false);board[r][c]=0;best=Math.max(best,sc);alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}else{let best=Infinity;for(const {r,c} of mc){board[r][c]=p;if(checkWin(r,c,p)){board[r][c]=0;return -9e8;}const sc=minimax(depth-1,alpha,beta,true);board[r][c]=0;best=Math.min(best,sc);beta=Math.min(beta,best);if(beta<=alpha)break;}return best;}}
+
+function updUI(){const isB=curP===1;setSt(isB?'⚫ 흑의 차례':(aiMode?'🤖 AI의 차례':'⚪ 백의 차례'),false);document.getElementById('rowBk').className='sc-row '+(isB?'active':'dim');document.getElementById('rowWh').className='sc-row '+(!isB?'active':'dim');document.getElementById('movNum').textContent=hist.length;}
+function setSt(msg,win,html){const el=document.getElementById('stTxt');el.className='status'+(win?' win':'');if(html)el.innerHTML=msg;else el.textContent=msg;}
+function addLog(t){const ul=document.getElementById('histEl');const d=document.createElement('div');d.textContent=t;ul.appendChild(d);ul.scrollTop=ul.scrollHeight;document.getElementById('movNum').textContent=hist.length;}
+
+function draw(){
+  ctx.clearRect(0,0,CSZ,CSZ);
+  drawBoard();
+  if(hover&&!over&&!board[hover.r][hover.c]){ctx.save();ctx.globalAlpha=.38;drawStone(PAD+hover.c*CELL,PAD+hover.r*CELL,curP===1?'bk':'wh',false);ctx.restore();}
+  const last=hist.length?hist[hist.length-1]:null;
+  for(let r=0;r<BS;r++)for(let c=0;c<BS;c++){
+    if(!board[r][c])continue;
+    const x=PAD+c*CELL,y=PAD+r*CELL;
+    const col=board[r][c]===1?'bk':'wh';
+    const isW=winSt.some(s=>s.r===r&&s.c===c);
+    drawStone(x,y,col,isW);
+    if(last&&last.r===r&&last.c===c&&!winSt.length){ctx.fillStyle=col==='bk'?'rgba(255,215,0,.85)':'rgba(160,30,30,.8)';ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill();}
+  }
+}
+
+function drawBoard(){
+  /* 나무 바탕 */
+  const wg=ctx.createRadialGradient(CSZ*.38,CSZ*.35,CSZ*.05,CSZ*.52,CSZ*.5,CSZ*.85);
+  wg.addColorStop(0,'#e8b84b');wg.addColorStop(.3,'#d4a030');wg.addColorStop(.65,'#bf8c22');wg.addColorStop(1,'#a06c10');
+  ctx.fillStyle=wg;ctx.fillRect(0,0,CSZ,CSZ);
+  /* 나뭇결 */
+  ctx.save();
+  for(let i=0;i<24;i++){
+    const y0=(i/24)*CSZ;
+    ctx.strokeStyle=i%3===0?'rgba(80,35,5,.08)':'rgba(80,35,5,.045)';
+    ctx.lineWidth=i%4===0?1.5:.7;
+    ctx.beginPath();ctx.moveTo(0,y0+Math.sin(i*.8)*4);
+    ctx.bezierCurveTo(CSZ*.28,y0+Math.sin(i*1.8)*7,CSZ*.72,y0+Math.sin(i*1.3)*5,CSZ,y0+Math.sin(i*.8)*4);
+    ctx.stroke();
+  }
+  ctx.restore();
+  /* 격자선 - 진한 갈색으로 선명하게 */
+  ctx.strokeStyle='#5a2a08';ctx.lineWidth=1.0;
+  for(let i=0;i<BS;i++){
+    ctx.beginPath();ctx.moveTo(PAD+i*CELL,PAD);ctx.lineTo(PAD+i*CELL,PAD+(BS-1)*CELL);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(PAD,PAD+i*CELL);ctx.lineTo(PAD+(BS-1)*CELL,PAD+i*CELL);ctx.stroke();
+  }
+  /* 외곽 테두리 */
+  ctx.strokeStyle='#3a1604';ctx.lineWidth=2.2;
+  ctx.strokeRect(PAD,PAD,(BS-1)*CELL,(BS-1)*CELL);
+  /* 화점 */
+  STARS.forEach(([r,c])=>{ctx.fillStyle='#3a1604';ctx.beginPath();ctx.arc(PAD+c*CELL,PAD+r*CELL,4.5,0,Math.PI*2);ctx.fill();});
+  /* 좌표 */
+  ctx.fillStyle='rgba(55,22,4,.65)';ctx.font='bold 11px "Segoe UI",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=0;i<BS;i++){const lc=String.fromCharCode(65+i),lr=String(BS-i);ctx.fillText(lc,PAD+i*CELL,PAD-17);ctx.fillText(lc,PAD+i*CELL,PAD+(BS-1)*CELL+17);ctx.fillText(lr,PAD-18,PAD+i*CELL);ctx.fillText(lr,PAD+(BS-1)*CELL+18,PAD+i*CELL);}
+}
+
+function drawStone(x,y,col,highlight){
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=10;ctx.shadowOffsetX=3;ctx.shadowOffsetY=4;
+  ctx.beginPath();ctx.arc(x,y,SR,0,Math.PI*2);
+  if(col==='bk'){const g=ctx.createRadialGradient(x-5,y-5,1.5,x,y,SR);g.addColorStop(0,'#5c6878');g.addColorStop(.35,'#22293a');g.addColorStop(1,'#040810');ctx.fillStyle=g;}
+  else{const g=ctx.createRadialGradient(x-5,y-5,1.5,x,y,SR);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#eef2f7');g.addColorStop(1,'#b8c4d4');ctx.fillStyle=g;}
+  ctx.fill();ctx.restore();
+  if(highlight){ctx.save();ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.shadowColor='#f59e0b';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(x,y,SR,0,Math.PI*2);ctx.stroke();ctx.restore();}
+  ctx.save();ctx.globalAlpha=col==='bk'?.13:.42;
+  const sh=ctx.createRadialGradient(x-5,y-5,0,x-3,y-3,SR*.6);sh.addColorStop(0,'white');sh.addColorStop(1,'transparent');
+  ctx.fillStyle=sh;ctx.beginPath();ctx.arc(x,y,SR,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+</script>
+</body>
+</html>
